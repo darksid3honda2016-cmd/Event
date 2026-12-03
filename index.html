@@ -46,6 +46,33 @@
  .scaninfo{right:8px!important;left:auto!important;bottom:160px!important;width:min(205px,44vw)!important;max-width:205px!important;padding:7px 8px!important}
  .scaninfo p{font-size:8px!important}
 }
+
+/* FINAL HUD LAYOUT FIX — remove center telemetry and isolate target identification */
+.approach,#approachPanel{display:none!important;visibility:hidden!important}
+.target{display:none!important}
+.lockreadout{
+ position:fixed!important;top:205px!important;right:16px!important;left:auto!important;bottom:auto!important;
+ transform:none!important;width:min(270px,29vw)!important;max-width:270px!important;
+ z-index:12!important;pointer-events:none!important;text-align:left!important;
+}
+.scaninfo{
+ position:fixed!important;right:16px!important;left:auto!important;top:auto!important;bottom:122px!important;
+ transform:none!important;width:min(270px,29vw)!important;max-width:270px!important;
+ z-index:11!important;pointer-events:none!important;
+}
+@media(max-width:650px){
+ .lockreadout{
+  top:390px!important;right:8px!important;left:auto!important;bottom:auto!important;
+  width:min(205px,44vw)!important;max-width:205px!important;padding:7px 8px!important;
+ }
+ .lockreadout strong{font-size:9px!important}
+ .lockreadout span{font-size:8px!important}
+ .scaninfo{
+  right:8px!important;left:auto!important;bottom:160px!important;top:auto!important;
+  width:min(205px,44vw)!important;max-width:205px!important;padding:7px 8px!important;
+ }
+ .scaninfo p{font-size:8px!important}
+}
 </style></head><body><div id="game"></div><div class="hud"><div class="top"><div><div class="brand">PROJECT: EVENT HORIZON</div><div class="sub" id="modeLabel">STAR SYSTEM 01 // HELIOS REACH</div></div><div class="panel stats"><div class="metric"><span>HULL / SUIT</span><b id="hull">100%</b></div><div class="metric"><span>SHIELDS / O₂</span><b id="shield">100%</b></div><div class="metric"><span>ENERGY</span><b id="energy">100%</b></div><div class="metric"><span>FIELD SAMPLES</span><b id="samples">0</b></div></div></div><div class="panel mission"><div class="eyebrow" id="missionTitle">FLIGHT PLAN // HELIOS REACH</div><p id="missionText">Survey the system and approach Aurelion. Land on the temperate world to begin your first surface expedition.</p><div class="nav" id="nav"><button data-dest="aurelion">AURELION</button><button data-dest="nereid">NEREID</button><button data-dest="station">STATION</button><button data-dest="anomaly">ANOMALY</button></div></div><div class="target" id="target">NAVIGATION ONLINE // SELECT A DESTINATION</div><div class="approach" id="approachPanel"><div class="approach-kicker">PLANETARY APPROACH // TELEMETRY</div><strong id="approachName">AURELION</strong><div class="approach-grid"><span>RANGE <b id="approachRange">—</b></span><span>ATMOSPHERE <b id="approachAtmos">—</b></span><span>SURFACE <b id="approachSurface">—</b></span></div><div class="approach-status" id="approachStatus">NO PLANETARY CONTACT</div></div><div class="reticle" id="reticle"></div><div class="scaninfo" id="scanInfo"><div class="scaninfo-kicker">DISCOVERY // SCAN RESULTS</div><strong id="scanInfoName">NO DATA SELECTED</strong><p id="scanInfoText">Align the reticle with a world or object to inspect its scan data.</p></div><div class="lockreadout" id="lockReadout"><strong id="lockName">NO TARGET</strong><span id="lockDetails">Aim at a planet, star, station or object to identify it.</span><span class="scanhint" id="scanHint">ALIGN CROSSHAIR TO ACQUIRE TARGET</span></div><div class="actionbar"><button id="landBtn">LAND ON AURELION</button><button id="exitBtn">RETURN TO SHIP</button><button id="collectBtn">COLLECT SAMPLE [E]</button><button id="scanBtnHud" class="ready">SCAN TARGET [E]</button></div><div id="toast"></div><div class="bottom"><div class="panel help"><b id="controlTitle">FLIGHT CONTROLS</b><br><span id="controlText">W/S thrust · A/D yaw · ↑/↓ pitch · ←/→ roll<br>SHIFT boost · SPACE fire · E scan · R reset · ESC pause<br>Drag to steer · Touch controls available</span></div><div><div class="speed" id="speed">000</div><div class="unit" id="speedUnit">VELOCITY // RELATIVE</div></div></div></div>
 <div class="mobile"><div class="pad"><button data-key="KeyW" style="grid-column:2">▲</button><button data-key="KeyA" style="grid-column:1;grid-row:2">◀</button><button data-key="KeyS" style="grid-column:2;grid-row:2">▼</button><button data-key="KeyD" style="grid-column:3;grid-row:2">▶</button></div><div class="actions"><button data-key="ShiftLeft" id="boostBtn">BOOST</button><button id="jumpBtn">JUMP</button><button id="interactBtn">USE</button><button id="mobileScanBtn">SCAN</button></div></div>
 <div id="overlay"><div class="menu-shell"><div class="menu-art"><div class="menu-kicker">DEEP SPACE EXPLORATION // SINGLE PLAYER</div><div class="menu-title">PROJECT:<span>EVENT HORIZON</span></div><div class="menu-subtitle">THE GALAXY IS NOT EMPTY.</div></div><div class="menu-controls"><div class="menu-status">SYSTEM READY // HELIOS REACH</div><button class="menu-btn" id="launch">NEW GAME<small>Begin a new expedition into the unknown</small></button><button class="menu-btn" id="continueGame">CONTINUE / LOAD SAVE<small id="saveStatus">No expedition save detected</small></button><button class="menu-btn" id="openSettings">SETTINGS<small>Audio levels and experience preferences</small></button><div class="menu-footer">FLIGHT SYSTEMS ONLINE<br>THIRD-PERSON SHIP VIEW // DISCOVERY PROTOCOL ACTIVE</div></div></div></div>
