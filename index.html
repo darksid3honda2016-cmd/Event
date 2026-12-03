@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PROJECT: EVENT HORIZON — Prototype 0.1</title>
+<style>
+:root{--cyan:#78f5ff;--amber:#ffad62;--glass:rgba(4,13,27,.76);--edge:rgba(120,245,255,.38)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02040b;color:#eafaff;font-family:Inter,Segoe UI,Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 8px #000}
+.top{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{font-size:12px;letter-spacing:.27em;color:var(--cyan);font-weight:800}.sub{font-size:9px;letter-spacing:.2em;color:#94b7c6;margin-top:5px}
+.panel{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(9px);padding:10px 13px;border-radius:7px}
+.metrics{min-width:180px}.metric{display:flex;justify-content:space-between;gap:24px;font-size:10px;color:#9bbbc9;margin:4px 0}.metric b{color:white}
+.objective{position:absolute;top:94px;left:18px;width:225px}.eyebrow{color:var(--amber);font-size:9px;letter-spacing:.22em;font-weight:800;margin-bottom:7px}.objective p{font-size:10px;line-height:1.55;color:#c0d8e2;margin:0}
+.target{position:absolute;top:15%;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.22em;color:#c3e7ef;white-space:nowrap;text-align:center}
+.reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;opacity:.8}.reticle:before,.reticle:after{content:"";position:absolute;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}.reticle:before{width:1px;height:26px;left:13px}.reticle:after{height:1px;width:26px;top:13px}
+.bottom{position:absolute;bottom:15px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.help{font-size:9px;line-height:1.7;color:#a9c6d2}.help b{color:white}.speed{text-align:right;font-size:26px;font-weight:300}.unit{font-size:8px;letter-spacing:.2em;color:var(--cyan)}
+#toast{position:absolute;bottom:91px;left:50%;transform:translateX(-50%);padding:9px 14px;background:rgba(3,15,27,.9);border:1px solid var(--edge);border-radius:5px;color:var(--cyan);font-size:10px;opacity:0;transition:opacity .2s;white-space:nowrap}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:radial-gradient(ellipse at center,rgba(9,31,51,.7),rgba(0,0,0,.94))}
+.card{width:min(540px,calc(100% - 30px));padding:26px;border:1px solid var(--edge);background:rgba(3,10,20,.93);border-radius:11px;box-shadow:0 0 70px rgba(0,180,220,.12)}
+h1{font-size:clamp(25px,6vw,40px);letter-spacing:.12em;margin:0;color:#efffff}h1 span{color:var(--cyan)}
+.tag{font-size:9px;letter-spacing:.23em;color:var(--amber);margin:9px 0 16px}.card p{font-size:12px;line-height:1.65;color:#bad1dc}.card button,.action{border:1px solid var(--cyan);background:rgba(25,142,163,.19);color:#efffff;padding:12px 16px;border-radius:5px;letter-spacing:.15em;font-weight:700;font-size:10px;cursor:pointer}
+.small{font-size:9px!important;color:#7796a5!important;margin-bottom:0}
+#pause{display:none;position:fixed;inset:0;z-index:6;place-items:center;background:rgba(0,0,0,.62)}
+#pause .card{text-align:center;width:min(340px,90%)}
+.mobileControls{display:none;position:fixed;bottom:105px;left:12px;right:12px;justify-content:space-between;pointer-events:auto}
+.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px}.mobileControls button{background:rgba(5,22,37,.75);border:1px solid var(--edge);color:var(--cyan);border-radius:6px;font-size:12px;touch-action:none}
+.actions{display:flex;gap:6px;align-items:end}.actions button{height:42px;padding:0 10px;font-size:9px}
+@media(max-width:650px){.top{top:9px;left:9px;right:9px}.brand{font-size:10px}.metrics{min-width:145px;padding:7px}.metric{font-size:9px;gap:12px}.objective{top:83px;left:9px;width:180px;padding:8px}.objective p{font-size:9px}.bottom{left:9px;right:9px;bottom:8px}.help{font-size:8px;max-width:255px}.speed{font-size:20px}.target{top:21%;font-size:7px}.mobileControls{display:flex}.reticle{top:46%}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div class="hud">
+ <div class="top">
+  <div><div class="brand">PROJECT: EVENT HORIZON</div><div class="sub">FLIGHT TEST // PROTOTYPE 0.1</div></div>
+  <div class="panel metrics">
+   <div class="metric"><span>HULL</span><b id="hull">100%</b></div>
+   <div class="metric"><span>SHIELDS</span><b id="shield">100%</b></div>
+   <div class="metric"><span>ENERGY</span><b id="energy">100%</b></div>
+   <div class="metric"><span>ANOMALY DATA</span><b id="scanstatus">0 / 1</b></div>
+  </div>
+ </div>
+ <div class="panel objective"><div class="eyebrow">FLIGHT OBJECTIVE</div><p>Survey the anomaly near the black hole. Test your weapons on the asteroid field. Stay clear of the event horizon.</p></div>
+ <div class="target" id="target">UNKNOWN ANOMALY DETECTED // SCAN RANGE 650</div>
+ <div class="reticle"></div>
+ <div id="toast"></div>
+ <div class="bottom">
+  <div class="panel help"><b>FLIGHT CONTROLS</b><br>W/S throttle · A/D yaw · ↑/↓ pitch · ←/→ roll<br>SHIFT boost · SPACE fire · E scan · R reset · ESC pause<br>Mouse drag to look / steer · Touch controls on mobile</div>
+  <div><div class="speed" id="speed">000</div><div class="unit">VELOCITY // RELATIVE</div></div>
+ </div>
+</div>
+<div class="mobileControls" id="mobileControls">
+ <div class="pad">
+  <button data-key="KeyW" style="grid-column:2">▲</button><button data-key="KeyA" style="grid-column:1;grid-row:2">◀</button><button data-key="KeyS" style="grid-column:2;grid-row:2">▼</button><button data-key="KeyD" style="grid-column:3;grid-row:2">▶</button>
+ </div>
+ <div class="actions"><button data-key="ShiftLeft">BOOST</button><button id="fireBtn">FIRE</button><button id="scanBtn">SCAN</button></div>
+</div>
+<div id="overlay"><div class="card">
+ <h1>EVENT <span>HORIZON</span></h1><div class="tag">CINEMATIC SPACE COMBAT & EXPLORATION RPG</div>
+ <p>Take the helm of an independent exploration craft. Fly through an asteroid field surrounding a massive black hole, scan an unknown anomaly, and test your ship weapons.</p>
+ <button id="launch">INITIALIZE FLIGHT</button>
+ <p class="small">Prototype build: one playable space encounter. Three.js loads from a CDN, so an internet connection is required.</p>
+</div></div>
+<div id="pause"><div class="card"><h1>FLIGHT <span>PAUSED</span></h1><p>Systems on standby.</p><button id="resume">RESUME FLIGHT</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id), mount=$('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x02040b);scene.fog=new THREE.FogExp2(0x030713,.00022);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,12000);camera.position.set(0,7,35);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9bdcff,0x130d22,1.2));
+const sun=new THREE.PointLight(0xff9c51,4200,2600,1.6);sun.position.set(80,100,-850);scene.add(sun);
+const teal=new THREE.PointLight(0x42e8d7,1800,1800,2);teal.position.set(-400,160,-500);scene.add(teal);
+// Starfield
+const starN=9000, positions=new Float32Array(starN*3);for(let i=0;i<starN;i++){const r=1800+Math.random()*6000,a=Math.random()*Math.PI*2,z=Math.random()*2-1,q=Math.sqrt(1-z*z);positions[i*3]=r*q*Math.cos(a);positions[i*3+1]=r*z;positions[i*3+2]=r*q*Math.sin(a)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(positions,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xb8dcff,size:2,sizeAttenuation:false})));
+function haze(color,opacity,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity,side:THREE.BackSide,depthWrite:false}));m.position.copy(pos);m.scale.set(...scale);scene.add(m)}
+haze(0x087f78,.13,new THREE.Vector3(-450,100,-1050),[850,380,250]);haze(0x7b2119,.12,new THREE.Vector3(450,-160,-1400),[900,430,260]);haze(0x183f94,.09,new THREE.Vector3(250,280,-650),[650,350,230]);
+// Black hole, glowing disk and lensing-like halo
+const holePos=new THREE.Vector3(0,0,-1050);const hole=new THREE.Mesh(new THREE.SphereGeometry(100,64,48),new THREE.MeshBasicMaterial({color:0x000000}));hole.position.copy(holePos);scene.add(hole);
+const diskGroup=new THREE.Group();diskGroup.position.copy(holePos);diskGroup.rotation.x=.18;scene.add(diskGroup);
+function ring(inner,outer,color,opacity){const m=new THREE.Mesh(new THREE.RingGeometry(inner,outer,256,8),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false}));m.rotation.x=Math.PI/2;diskGroup.add(m);return m}
+const disk1=ring(130,360,0xff641b,.76),disk2=ring(165,280,0xffcf69,.56),disk3=ring(300,390,0x65e5c9,.22);
+const halo=new THREE.Mesh(new THREE.TorusGeometry(119,5,16,180),new THREE.MeshBasicMaterial({color:0xffa34f,transparent:true,opacity:.85,blending:THREE.AdditiveBlending}));halo.position.copy(holePos);halo.rotation.x=Math.PI/2;scene.add(halo);
+// Anomaly marker
+const anomaly=new THREE.Group();anomaly.position.set(220,70,-760);scene.add(anomaly);
+const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(13,2),new THREE.MeshBasicMaterial({color:0x5fffea,wireframe:true}));anomaly.add(orb);
+const orbGlow=new THREE.Mesh(new THREE.SphereGeometry(8,24,18),new THREE.MeshBasicMaterial({color:0x1ac7c0,transparent:true,opacity:.24}));anomaly.add(orbGlow);
+// Asteroids
+const rocks=[],rockGeo=new THREE.IcosahedronGeometry(1,1),mats=[0x55535c,0x716b68,0x35414c,0x65574d].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.96,metalness:.12}));
+for(let i=0;i<260;i++){const a=Math.random()*Math.PI*2,r=130+Math.random()*760;const m=new THREE.Mesh(rockGeo,mats[i%4]);m.position.set(Math.cos(a)*r,(Math.random()-.5)*330,-260-Math.random()*1250);const s=4+Math.random()*21;m.scale.set(s*(.65+Math.random()),s*(.65+Math.random()),s*(.65+Math.random()));m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);m.userData={hp:2+Math.floor(s/7),alive:true,spin:(Math.random()-.5)*.35};scene.add(m);rocks.push(m)}
+// Player ship: stylized compact explorer
+const ship=new THREE.Group();scene.add(ship);const hullMat=new THREE.MeshStandardMaterial({color:0x9ebbc9,metalness:.78,roughness:.27}),darkMat=new THREE.MeshStandardMaterial({color:0x142535,metalness:.65,roughness:.4}),glassMat=new THREE.MeshPhysicalMaterial({color:0x17465a,metalness:.4,roughness:.1,transparent:true,opacity:.9,clearcoat:1});
+const core=new THREE.Mesh(new THREE.ConeGeometry(2.1,9,6),hullMat);core.rotation.x=-Math.PI/2;core.position.z=-2;ship.add(core);
+const cockpit=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),glassMat);cockpit.scale.set(.9,.5,1.5);cockpit.position.set(0,1.15,-1.2);ship.add(cockpit);
+const engines=[];for(const side of [-1,1]){const wing=new THREE.Mesh(new THREE.BoxGeometry(7,.3,2.8),hullMat);wing.position.set(side*3.1,0,1);wing.rotation.y=side*-.1;ship.add(wing);const fin=new THREE.Mesh(new THREE.BoxGeometry(.55,1.4,2),darkMat);fin.position.set(side*5.7,.55,1.1);ship.add(fin);const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,1.5,16),darkMat);nozzle.rotation.x=Math.PI/2;nozzle.position.set(side*1.2,0,3.1);ship.add(nozzle);const flame=new THREE.Mesh(new THREE.ConeGeometry(.38,3.8,16),new THREE.MeshBasicMaterial({color:0x55efff}));flame.rotation.x=Math.PI/2;flame.position.set(side*1.2,0,5.6);ship.add(flame);engines.push(flame)}
+ship.position.set(0,0,25);
+const keys={};let yaw=0,pitch=0,roll=0,energy=100,hull=100,shield=100,scanned=false,started=false,paused=false,shotCD=0,mouseDown=false,lastX=0,lastY=0;
+const velocity=new THREE.Vector3(0,0,-30),shots=[];
+function toast(s){const el=$('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,2200)}
+function fire(){if(!started||paused||shotCD>0||energy<2)return;shotCD=.18;energy-=2;for(const side of [-1,1]){const p=new THREE.Mesh(new THREE.SphereGeometry(.65,8,8),new THREE.MeshBasicMaterial({color:0x74faff}));p.position.copy(ship.position).add(new THREE.Vector3(side*.65,0,-4).applyQuaternion(ship.quaternion));scene.add(p);shots.push({mesh:p,dir:new THREE.Vector3(0,0,-1).applyQuaternion(ship.quaternion),life:2.5})}}
+function scan(){if(!started||paused)return;const d=ship.position.distanceTo(anomaly.position);if(d<440){scanned=true;$('scanstatus').textContent='1 / 1';$('target').textContent='ANOMALY SCAN COMPLETE // DATA RECOVERED';toast('SCAN COMPLETE — UNKNOWN ENERGY SIGNATURE RECORDED')}else toast('ANOMALY OUT OF RANGE — APPROACH THE CYAN SIGNAL')}
+function reset(){ship.position.set(0,0,25);velocity.set(0,0,-30);yaw=pitch=roll=0;ship.rotation.set(0,0,0);hull=100;shield=100;toast('SHIP SYSTEMS RESET')}
+function setPaused(v){paused=v;$('pause').style.display=v?'grid':'none'}
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space')fire();if(e.code==='KeyE')scan();if(e.code==='KeyR')reset();if(e.code==='Escape'&&started)setPaused(!paused)});
+addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('pointerdown',e=>{mouseDown=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)});
+renderer.domElement.addEventListener('pointerup',()=>mouseDown=false);
+renderer.domElement.addEventListener('pointermove',e=>{if(!mouseDown||!started||paused)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.002;pitch=THREE.MathUtils.clamp(pitch-dy*.002,-1.15,1.15)});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up))});
+$('fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();fire()});$('scanBtn').addEventListener('pointerdown',e=>{e.preventDefault();scan()});
+$('launch').onclick=()=>{$('overlay').style.display='none';started=true;toast('FLIGHT SYSTEMS ONLINE')};$('resume').onclick=()=>setPaused(false);
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
+ if(started&&!paused){
+  const turn=1.25*dt;if(keys.KeyA)yaw+=turn;if(keys.KeyD)yaw-=turn;if(keys.ArrowUp)pitch+=turn;if(keys.ArrowDown)pitch-=turn;if(keys.ArrowLeft)roll+=turn;if(keys.ArrowRight)roll-=turn;
+  pitch=THREE.MathUtils.clamp(pitch,-1.15,1.15);
+  const boost=!!(keys.ShiftLeft||keys.ShiftRight)&&energy>2,throttle=(keys.KeyW?1:0)-(keys.KeyS?1:0),speed=boost?125:throttle<0?8:throttle>0?76:34;
+  const dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pitch,yaw,roll,'YXZ'));velocity.lerp(dir.multiplyScalar(speed),1-Math.exp(-1.8*dt));ship.position.addScaledVector(velocity,dt);ship.rotation.set(pitch,yaw,roll,'YXZ');
+  energy=THREE.MathUtils.clamp(energy+(boost?-20:8)*dt,0,100);engines.forEach(f=>{f.scale.y=boost?1.5:.75;f.material.color.setHex(boost?0xffa24c:0x55efff)});
+  const desired=ship.position.clone().add(new THREE.Vector3(0,7,23).applyQuaternion(ship.quaternion));camera.position.lerp(desired,1-Math.exp(-3*dt));camera.lookAt(ship.position.clone().add(new THREE.Vector3(0,0,-65).applyQuaternion(ship.quaternion)));
+  const dist=ship.position.distanceTo(holePos);if(dist<235){hull=Math.max(0,hull-9*dt);shield=Math.max(0,shield-15*dt);if(hull===0){toast('HULL FAILURE — PRESS R TO RESET')}}
+  diskGroup.rotation.z+=dt*.035;halo.rotation.z+=dt*.09;orb.rotation.x+=dt*.5;orb.rotation.y+=dt*.7;
+  rocks.forEach(r=>{if(r.userData.alive){r.rotation.x+=r.userData.spin*dt;r.rotation.y+=r.userData.spin*.7*dt}});
+  shots.forEach((s,i)=>{s.mesh.position.addScaledVector(s.dir,440*dt);s.life-=dt;for(const r of rocks){if(r.userData.alive&&s.mesh.position.distanceTo(r.position)<Math.max(r.scale.x,r.scale.y,r.scale.z)*1.2){r.userData.hp--;s.life=0;if(r.userData.hp<=0){r.userData.alive=false;scene.remove(r);toast('ASTEROID DESTROYED')}break}}if(s.life<=0){scene.remove(s.mesh);shots.splice(i,1)}});
+  shotCD=Math.max(0,shotCD-dt);$('hull').textContent=Math.round(hull)+'%';$('shield').textContent=Math.round(shield)+'%';$('energy').textContent=Math.round(energy)+'%';$('speed').textContent=String(Math.round(velocity.length())).padStart(3,'0');
+ }
+ renderer.render(scene,camera)}
+frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script>
+</body></html>
