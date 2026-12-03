@@ -196,7 +196,7 @@ body.cockpit-mode #toast{bottom:30%}
  .flight-target{top:33%;right:2%;width:39vw;padding:8px}.flight-nav{top:53%;right:2%;width:39vw;padding:8px}
  .flight-target .flight-small,.flight-nav .flight-small{font-size:8px}
  .flight-compass{top:1%;width:30vw;font-size:8px}.flight-compass strong{font-size:15px}
- .flight-radar{left:2%;bottom:31%;width:22vw}
+ .flight-radar{left:2%;top:36%;bottom:auto;width:clamp(76px,19vw,112px)}
  .flight-dashboard{left:1%;right:1%;height:27%;min-height:0}
  .dashboard-grid{inset:18% 2% 6%;grid-template-columns:.95fr 1.1fr .95fr;gap:1.5%}
  .dashboard-box{padding:6px 5px}.dashboard-box h4{font-size:7px;margin-bottom:5px}
@@ -207,7 +207,7 @@ body.cockpit-mode #toast{bottom:30%}
  body.cockpit-mode .joystick{width:clamp(84px,21vw,112px);height:clamp(84px,21vw,112px)}
  body.cockpit-mode .actions{grid-template-columns:repeat(2,48px);gap:4px}body.cockpit-mode .actions button{height:34px;font-size:7px}
 }
-@media(max-width:390px){.flight-radar{display:none}.flight-mission{width:40vw}.flight-resources{width:45vw}.flight-target,.flight-nav{width:38vw}.dashboard-box{padding:4px}.dashboard-box h4{font-size:6px}}
+@media(max-width:390px){.flight-radar{display:block;left:2%;top:39%;bottom:auto;width:17vw;min-width:66px}.flight-mission{width:40vw}.flight-resources{width:45vw}.flight-target,.flight-nav{width:38vw}.dashboard-box{padding:4px}.dashboard-box h4{font-size:6px}}
 
 .flight-radar{overflow:hidden;isolation:isolate;background:radial-gradient(circle,#092b42 0%,#031421 68%,#020913 100%);animation:radarShell 5s ease-in-out infinite}@keyframes radarShell{0%,100%{box-shadow:0 0 14px #00cfff33,inset 0 0 12px #00cfff22}50%{box-shadow:0 0 25px #00dfff77,inset 0 0 20px #00cfff55}}
 .flight-radar canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
